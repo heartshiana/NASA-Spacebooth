@@ -1,0 +1,627 @@
+/* ═══════════════════════════════════════════════════════════════
+   SpaceBooth — NASA Edition Stylesheet
+   Theme: NASA Mission Control — White / Red / Blue / Technical
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --nasa-white:     #f4f4f2;
+  --nasa-off-white: #e8e8e4;
+  --nasa-red:       #d32f2f;
+  --nasa-red-dark:  #9a0007;
+  --nasa-red-light: rgba(211, 47, 47, 0.1);
+  --nasa-blue:      #0b3d91;
+  --nasa-blue-mid:  #1565c0;
+  --nasa-blue-light:rgba(11, 61, 145, 0.1);
+  --nasa-blue-pale: #e3ecfa;
+  --nasa-gray:      #6b6b6b;
+  --nasa-gray-light:#d0d0cc;
+  --nasa-gray-pale: #f0f0ec;
+  --nasa-dark:      #111111;
+
+  --border:         rgba(11, 61, 145, 0.2);
+  --border-red:     rgba(211, 47, 47, 0.3);
+  --border-strong:  rgba(11, 61, 145, 0.5);
+
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   16px;
+
+  --font-display: 'Helvetica Neue', 'Arial', sans-serif;
+  --font-mono:    'Courier New', 'Courier', monospace;
+  --font-body:    'Arial', 'Helvetica', sans-serif;
+
+  --transition:      0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.12);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.15);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.18);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--nasa-white); }
+
+body {
+  font-family: var(--font-body);
+  color: var(--nasa-dark);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button { font-family: inherit; cursor: pointer; border: none; outline: none; background: none; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--nasa-gray-light); border-radius: 4px; }
+
+/* ── Background Canvas ─────────────────────────────────────── */
+#starfield { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#starCanvas { width: 100%; height: 100%; display: block; }
+
+.nebula {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+  z-index: 1;
+  animation: nebulaDrift 18s ease-in-out infinite alternate;
+}
+.nebula-1 {
+  width: 600px; height: 600px;
+  background: rgba(11, 61, 145, 0.07);
+  top: -200px; right: -100px;
+}
+.nebula-2 {
+  width: 500px; height: 500px;
+  background: rgba(211, 47, 47, 0.05);
+  bottom: -150px; left: -100px;
+  animation-delay: -9s;
+}
+.nebula-3 {
+  width: 350px; height: 350px;
+  background: rgba(11, 61, 145, 0.04);
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  animation-delay: -5s;
+}
+@keyframes nebulaDrift {
+  0%   { transform: translate(0,0) scale(1); }
+  100% { transform: translate(30px,20px) scale(1.06); }
+}
+
+/* ── Title Bar ──────────────────────────────────────────────── */
+#titleBar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 0 0;
+  background: var(--nasa-blue);
+  border-bottom: 3px solid var(--nasa-red);
+  z-index: 1000;
+  -webkit-app-region: drag;
+}
+
+.titleBar-drag {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  -webkit-app-region: drag;
+}
+
+.nasa-badge {
+  height: 100%;
+  padding: 0 20px;
+  background: var(--nasa-red);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-right: 2px solid rgba(255,255,255,0.15);
+}
+
+.app-logo {
+  color: #fff;
+  font-size: 14px;
+  font-family: var(--font-mono);
+  font-weight: bold;
+  letter-spacing: 0.05em;
+}
+
+.app-name {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: rgba(255,255,255,0.65);
+  text-transform: uppercase;
+  padding-left: 16px;
+}
+
+.titleBar-controls { display: flex; gap: 2px; -webkit-app-region: no-drag; }
+
+.ctrl-btn {
+  width: 32px; height: 28px;
+  border-radius: 3px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.55);
+  transition: background var(--transition), color var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-app-region: no-drag;
+}
+.ctrl-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+.ctrl-close:hover { background: rgba(211,47,47,0.85); color: #fff; }
+
+/* ── Main Layout ────────────────────────────────────────────── */
+#app {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+  height: 100vh;
+  padding: 56px 20px 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.glass-panel {
+  flex: 1;
+  background: rgba(255,255,255,0.93);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--nasa-blue);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  animation: panelEntrance 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+.glass-panel::after {
+  content: 'MISSION CONTROL';
+  position: absolute;
+  top: 7px; right: 14px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  color: var(--nasa-blue);
+  opacity: 0.35;
+}
+
+#cameraPanel  { flex: 1.15; animation-delay: 0s; }
+#previewPanel { flex: 0.85; animation-delay: 0.08s; }
+#previewPanel::after { content: 'PHOTO STRIP'; }
+
+@keyframes panelEntrance {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Panel Header ───────────────────────────────────────────── */
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--nasa-gray-light);
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--nasa-blue);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.title-star { color: var(--nasa-red); font-size: 18px; font-weight: 900; }
+
+.panel-subtitle {
+  font-size: 9px;
+  color: var(--nasa-gray);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+}
+
+.mission-id {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: var(--nasa-blue);
+  padding: 3px 8px;
+  border-radius: 2px;
+}
+
+/* ── Camera Container ───────────────────────────────────────── */
+#cameraContainer {
+  position: relative;
+  flex: 1;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #111;
+  border: 2px solid var(--nasa-blue);
+  min-height: 0;
+  box-shadow: var(--shadow-md);
+}
+
+#cameraContainer::before,
+#cameraContainer::after {
+  content: '';
+  position: absolute;
+  z-index: 10;
+  width: 18px; height: 18px;
+  pointer-events: none;
+}
+#cameraContainer::before {
+  top: 6px; left: 6px;
+  border-top: 2px solid var(--nasa-red);
+  border-left: 2px solid var(--nasa-red);
+}
+#cameraContainer::after {
+  bottom: 6px; right: 6px;
+  border-bottom: 2px solid var(--nasa-red);
+  border-right: 2px solid var(--nasa-red);
+}
+
+#videoPreview {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scaleX(-1);
+}
+
+/* Astronaut stays on right side, bottom-anchored */
+#astronautOverlay {
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 32%;
+  max-width: 150px;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(-3px 0 10px rgba(11,61,145,0.5));
+  transition: opacity var(--transition-slow);
+}
+
+#frameCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Technical scanlines */
+#hudScanline {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px, transparent 3px,
+    rgba(11,61,145,0.025) 3px, rgba(11,61,145,0.025) 4px
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+#hudReadout {
+  position: absolute;
+  bottom: 8px; left: 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: rgba(11,61,145,0.75);
+  background: rgba(255,255,255,0.85);
+  padding: 3px 8px;
+  border-radius: 2px;
+  z-index: 7;
+  pointer-events: none;
+  border-left: 2px solid var(--nasa-red);
+}
+
+/* Filters */
+#videoPreview.filter-vintage { filter: sepia(0.45) contrast(1.1) brightness(0.9); }
+#videoPreview.filter-cosmic  { filter: hue-rotate(200deg) saturate(1.5) brightness(0.85); }
+#videoPreview.filter-noir    { filter: grayscale(1) contrast(1.35) brightness(0.85); }
+#videoPreview.filter-golden  { filter: sepia(0.6) saturate(1.5) brightness(1.05) hue-rotate(-10deg); }
+
+/* ── Countdown ──────────────────────────────────────────────── */
+.countdown {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 130px;
+  font-weight: 900;
+  color: var(--nasa-red);
+  text-shadow: 0 0 40px rgba(211,47,47,0.4);
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(2px);
+  z-index: 20;
+  animation: countdownPop 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+@keyframes countdownPop {
+  0%   { transform: scale(2.5); opacity: 0; }
+  70%  { transform: scale(0.92); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* ── FLASH — Full bright white ──────────────────────────────── */
+.flash-overlay {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.flash-overlay.flashing {
+  animation: flashAnim 0.55s ease-out forwards;
+}
+
+@keyframes flashAnim {
+  0%   { opacity: 1; }
+  40%  { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+
+/* Full window flash — body class toggled by JS */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transition: opacity 0s;
+}
+
+body.full-flash::after {
+  animation: fullFlash 0.55s ease-out forwards;
+}
+
+@keyframes fullFlash {
+  0%   { opacity: 0.98; }
+  100% { opacity: 0; }
+}
+
+/* ── No Camera ──────────────────────────────────────────────── */
+.no-camera {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #0d1b3e;
+  color: var(--nasa-gray);
+  font-size: 12px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.05em;
+}
+.no-camera-icon { font-size: 48px; }
+
+/* ── Photo progress ─────────────────────────────────────────── */
+.photo-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.progress-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--nasa-blue);
+  text-transform: uppercase;
+}
+
+.progress-dots { display: flex; gap: 6px; }
+
+.dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--nasa-gray-light);
+  border: 1px solid var(--border);
+  transition: all 0.3s;
+}
+
+.dot.captured {
+  background: var(--nasa-red);
+  border-color: var(--nasa-red-dark);
+  box-shadow: 0 0 8px rgba(211,47,47,0.4);
+  animation: dotPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+@keyframes dotPop { 0% { transform: scale(0.3); } 100% { transform: scale(1); } }
+
+/* ── Filter/Frame Bars ──────────────────────────────────────── */
+#filterBar { display: flex; align-items: center; gap: 10px; }
+
+.filter-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  color: var(--nasa-blue);
+  white-space: nowrap;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.filter-options, .frame-options, .layout-options { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.filter-btn, .frame-btn, .layout-btn {
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--nasa-gray);
+  background: var(--nasa-gray-pale);
+  border: 1px solid var(--nasa-gray-light);
+  transition: all var(--transition);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.filter-btn:hover, .frame-btn:hover, .layout-btn:hover {
+  color: var(--nasa-blue);
+  border-color: var(--border-strong);
+  background: var(--nasa-blue-pale);
+}
+
+.filter-btn.active, .frame-btn.active, .layout-btn.active {
+  color: #fff;
+  border-color: var(--nasa-blue);
+  background: var(--nasa-blue);
+}
+
+/* ── Buttons ────────────────────────────────────────────────── */
+#actionBar, #saveBar { display: flex; gap: 8px; justify-content: center; }
+
+.primary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 28px;
+  border-radius: 2px;
+  background: var(--nasa-red);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: all var(--transition);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--nasa-red-dark);
+  position: relative;
+}
+
+.primary-btn::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: rgba(255,255,255,0.25);
+}
+
+.primary-btn:hover:not(:disabled) {
+  background: var(--nasa-red-dark);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.primary-btn:active:not(:disabled) { transform: translateY(0); }
+.primary-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.secondary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--nasa-blue);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: all var(--transition);
+}
+.secondary-btn:hover { background: var(--nasa-blue-pale); transform: translateY(-1px); }
+
+.btn-icon { font-size: 14px; }
+
+/* ── Strip Preview ──────────────────────────────────────────── */
+#stripContainer {
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 2px solid var(--border);
+  background: var(--nasa-gray-pale);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+#stripPlaceholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--nasa-gray);
+  text-align: center;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 20px;
+  line-height: 1.8;
+}
+
+.placeholder-icon { font-size: 42px; opacity: 0.4; animation: floatBob 4s ease-in-out infinite; }
+
+@keyframes floatBob {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-6px); }
+}
+
+#stripCanvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+#frameSelector, #layoutSelector { display: flex; align-items: center; gap: 10px; }
+
+/* ── Status ─────────────────────────────────────────────────── */
+.status-msg {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  border-radius: 2px;
+  border-left: 3px solid transparent;
+  transition: all var(--transition);
+}
+.status-msg.success {
+  color: #1b5e20;
+  background: #e8f5e9;
+  border-left-color: #388e3c;
+}
+.status-msg.error {
+  color: var(--nasa-red-dark);
+  background: var(--nasa-red-light);
+  border-left-color: var(--nasa-red);
+}
+
+.hidden { display: none !important; }
+
+@media (max-width: 960px) {
+  #app { flex-direction: column; overflow-y: auto; gap: 14px; }
+  #cameraPanel, #previewPanel { flex: none; }
+  #cameraContainer { min-height: 280px; }
+  #stripContainer { min-height: 220px; }
+}

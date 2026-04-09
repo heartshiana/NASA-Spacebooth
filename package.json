@@ -1,0 +1,17 @@
+{
+  "name": "spacebooth",
+  "version": "1.0.0",
+  "description": "A dreamy space-themed photobooth desktop app",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "keywords": ["photobooth", "electron", "space"],
+  "author": "SpaceBooth",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0"
+  },
+  "dependencies": {}
+}
