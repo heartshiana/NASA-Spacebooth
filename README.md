@@ -1,6 +1,4 @@
-# SpaceBooth
-
-> A dreamy, space-themed photobooth desktop app built with Electron.js
+# NASA - SpaceBooth
 
 # How to Use
 
