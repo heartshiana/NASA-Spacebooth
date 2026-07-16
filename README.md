@@ -5,8 +5,6 @@ countdown capture, filters, framed photo strips, one-click PNG download, and
 an optional **hands-free Gesture Shutter** powered by a Python computer-vision
 backend that reads your hand pose.
 
-<img width="1365" height="708" alt="SpaceBooth screenshot" src="https://github.com/user-attachments/assets/63d75547-2c7c-4614-8824-bda4b1903087" />
-
 ## Features
 
 - Live camera preview with a NASA Mission Control HUD (scanlines, telemetry
