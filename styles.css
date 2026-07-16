@@ -1,15 +1,16 @@
 /* ═══════════════════════════════════════════════════════════════
    SpaceBooth — NASA Edition Stylesheet
    Theme: NASA Mission Control — White / Red / Blue / Technical
+   Colors match NASA's official brand palette (NASA Blue / NASA Red).
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
   --nasa-white:     #f4f4f2;
   --nasa-off-white: #e8e8e4;
-  --nasa-red:       #d32f2f;
-  --nasa-red-dark:  #9a0007;
-  --nasa-red-light: rgba(211, 47, 47, 0.1);
-  --nasa-blue:      #0b3d91;
+  --nasa-red:       #FC3D21;
+  --nasa-red-dark:  #B32200;
+  --nasa-red-light: rgba(252, 61, 33, 0.1);
+  --nasa-blue:      #0B3D91;
   --nasa-blue-mid:  #1565c0;
   --nasa-blue-light:rgba(11, 61, 145, 0.1);
   --nasa-blue-pale: #e3ecfa;
@@ -19,16 +20,19 @@
   --nasa-dark:      #111111;
 
   --border:         rgba(11, 61, 145, 0.2);
-  --border-red:     rgba(211, 47, 47, 0.3);
+  --border-red:     rgba(252, 61, 33, 0.3);
   --border-strong:  rgba(11, 61, 145, 0.5);
 
   --radius-sm:   4px;
   --radius-md:   8px;
   --radius-lg:   16px;
 
-  --font-display: 'Helvetica Neue', 'Arial', sans-serif;
-  --font-mono:    'Courier New', 'Courier', monospace;
-  --font-body:    'Arial', 'Helvetica', sans-serif;
+  /* NASA's digital brand leans on Helvetica/Univers for the wordmark and a
+     clean geometric grotesque for UI text (Public Sans on nasa.gov). We use
+     a tight-tracked system stack so no external font fetch is required. */
+  --font-display: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono:    'Consolas', 'Courier New', 'Courier', monospace;
+  --font-body:    -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
 
   --transition:      0.2s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -40,16 +44,16 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html, body { width: 100%; height: 100%; overflow: hidden; background: var(--nasa-white); }
+html, body { width: 100%; height: 100%; background: var(--nasa-white); }
 
 body {
   font-family: var(--font-body);
   color: var(--nasa-dark);
   -webkit-font-smoothing: antialiased;
-  user-select: none;
 }
 
 button { font-family: inherit; cursor: pointer; border: none; outline: none; background: none; }
+input { font-family: inherit; }
 
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -74,7 +78,7 @@ button { font-family: inherit; cursor: pointer; border: none; outline: none; bac
 }
 .nebula-2 {
   width: 500px; height: 500px;
-  background: rgba(211, 47, 47, 0.05);
+  background: rgba(252, 61, 33, 0.05);
   bottom: -150px; left: -100px;
   animation-delay: -9s;
 }
@@ -90,70 +94,58 @@ button { font-family: inherit; cursor: pointer; border: none; outline: none; bac
   100% { transform: translate(30px,20px) scale(1.06); }
 }
 
-/* ── Title Bar ──────────────────────────────────────────────── */
+/* ── Header Bar ─────────────────────────────────────────────── */
 #titleBar {
   position: fixed;
   top: 0; left: 0; right: 0;
-  height: 40px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 8px 0 0;
+  padding: 0 18px 0 0;
   background: var(--nasa-blue);
   border-bottom: 3px solid var(--nasa-red);
   z-index: 1000;
-  -webkit-app-region: drag;
 }
 
-.titleBar-drag {
+.titleBar-brand {
   display: flex;
   align-items: center;
   height: 100%;
-  -webkit-app-region: drag;
 }
 
 .nasa-badge {
   height: 100%;
-  padding: 0 20px;
-  background: var(--nasa-red);
+  padding: 0 16px;
   display: flex;
   align-items: center;
   gap: 10px;
-  border-right: 2px solid rgba(255,255,255,0.15);
 }
 
-.app-logo {
-  color: #fff;
-  font-size: 14px;
-  font-family: var(--font-mono);
-  font-weight: bold;
-  letter-spacing: 0.05em;
-}
+.nasa-meatball { display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35)); }
 
 .app-name {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  color: rgba(255,255,255,0.65);
-  text-transform: uppercase;
-  padding-left: 16px;
-}
-
-.titleBar-controls { display: flex; gap: 2px; -webkit-app-region: no-drag; }
-
-.ctrl-btn {
-  width: 32px; height: 28px;
-  border-radius: 3px;
   font-size: 11px;
-  color: rgba(255,255,255,0.55);
-  transition: background var(--transition), color var(--transition);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  -webkit-app-region: no-drag;
+  letter-spacing: 0.18em;
+  color: rgba(255,255,255,0.75);
+  text-transform: uppercase;
+  padding-left: 2px;
 }
-.ctrl-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
-.ctrl-close:hover { background: rgba(211,47,47,0.85); color: #fff; }
+
+.source-link {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.55);
+  text-decoration: none;
+  padding: 6px 10px;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 3px;
+  transition: all var(--transition);
+}
+.source-link:hover { color: #fff; border-color: rgba(255,255,255,0.6); }
 
 /* ── Main Layout ────────────────────────────────────────────── */
 #app {
@@ -162,10 +154,12 @@ button { font-family: inherit; cursor: pointer; border: none; outline: none; bac
   display: flex;
   gap: 16px;
   align-items: stretch;
-  height: 100vh;
-  padding: 56px 20px 20px;
+  min-height: calc(100vh - 44px);
+  margin-top: 44px;
+  padding: 20px;
   max-width: 1200px;
-  margin: 0 auto;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .glass-panel {
@@ -252,7 +246,7 @@ button { font-family: inherit; cursor: pointer; border: none; outline: none; bac
   overflow: hidden;
   background: #111;
   border: 2px solid var(--nasa-blue);
-  min-height: 0;
+  min-height: 280px;
   box-shadow: var(--shadow-md);
 }
 
@@ -331,6 +325,23 @@ button { font-family: inherit; cursor: pointer; border: none; outline: none; bac
   border-left: 2px solid var(--nasa-red);
 }
 
+#gestureReadout {
+  position: absolute;
+  bottom: 8px; right: 8px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: rgba(11,61,145,0.9);
+  background: rgba(255,255,255,0.9);
+  padding: 3px 8px;
+  border-radius: 2px;
+  z-index: 7;
+  pointer-events: none;
+  border-right: 2px solid var(--nasa-blue-mid);
+  transition: all var(--transition);
+}
+#gestureReadout.gesture-armed { color: #1b5e20; border-right-color: #388e3c; }
+
 /* Filters */
 #videoPreview.filter-vintage { filter: sepia(0.45) contrast(1.1) brightness(0.9); }
 #videoPreview.filter-cosmic  { filter: hue-rotate(200deg) saturate(1.5) brightness(0.85); }
@@ -348,7 +359,7 @@ button { font-family: inherit; cursor: pointer; border: none; outline: none; bac
   font-size: 130px;
   font-weight: 900;
   color: var(--nasa-red);
-  text-shadow: 0 0 40px rgba(211,47,47,0.4);
+  text-shadow: 0 0 40px rgba(252,61,33,0.4);
   background: rgba(255,255,255,0.2);
   backdrop-filter: blur(2px);
   z-index: 20;
@@ -448,14 +459,15 @@ body.full-flash::after {
 .dot.captured {
   background: var(--nasa-red);
   border-color: var(--nasa-red-dark);
-  box-shadow: 0 0 8px rgba(211,47,47,0.4);
+  box-shadow: 0 0 8px rgba(252,61,33,0.4);
   animation: dotPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
 }
 
 @keyframes dotPop { 0% { transform: scale(0.3); } 100% { transform: scale(1); } }
 
-/* ── Filter/Frame Bars ──────────────────────────────────────── */
-#filterBar { display: flex; align-items: center; gap: 10px; }
+/* ── Filter/Frame/Gesture Bars ──────────────────────────────── */
+#filterBar, #gestureBar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#gestureBar { flex-direction: column; align-items: stretch; gap: 6px; }
 
 .filter-label {
   font-family: var(--font-mono);
@@ -493,6 +505,52 @@ body.full-flash::after {
   color: #fff;
   border-color: var(--nasa-blue);
   background: var(--nasa-blue);
+}
+
+/* Gesture controls */
+.gesture-controls { display: flex; gap: 6px; }
+
+#gestureUrlInput {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--nasa-dark);
+  background: var(--nasa-gray-pale);
+  border: 1px solid var(--nasa-gray-light);
+}
+#gestureUrlInput:focus { border-color: var(--border-strong); outline: none; }
+
+.gesture-toggle-btn {
+  padding: 6px 14px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nasa-blue);
+  background: var(--nasa-blue-pale);
+  border: 1px solid var(--border-strong);
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.gesture-toggle-btn:hover { background: var(--nasa-blue); color: #fff; }
+.gesture-toggle-btn.active { background: #1b5e20; border-color: #1b5e20; color: #fff; }
+
+.gesture-hint {
+  font-size: 9px;
+  line-height: 1.5;
+  color: var(--nasa-gray);
+  font-family: var(--font-mono);
+}
+.gesture-hint code {
+  font-family: var(--font-mono);
+  background: var(--nasa-gray-pale);
+  padding: 1px 4px;
+  border-radius: 2px;
 }
 
 /* ── Buttons ────────────────────────────────────────────────── */
@@ -558,7 +616,7 @@ body.full-flash::after {
 /* ── Strip Preview ──────────────────────────────────────────── */
 #stripContainer {
   flex: 1;
-  min-height: 0;
+  min-height: 220px;
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: 2px solid var(--border);
@@ -620,7 +678,7 @@ body.full-flash::after {
 .hidden { display: none !important; }
 
 @media (max-width: 960px) {
-  #app { flex-direction: column; overflow-y: auto; gap: 14px; }
+  #app { flex-direction: column; gap: 14px; }
   #cameraPanel, #previewPanel { flex: none; }
   #cameraContainer { min-height: 280px; }
   #stripContainer { min-height: 220px; }

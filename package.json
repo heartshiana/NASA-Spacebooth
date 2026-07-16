@@ -1,17 +1,13 @@
 {
   "name": "spacebooth",
-  "version": "1.0.0",
-  "description": "A dreamy space-themed photobooth desktop app",
-  "main": "src/main/main.js",
+  "version": "2.0.0",
+  "description": "A NASA-themed browser photobooth with a Python hand-gesture shutter",
+  "private": true,
   "scripts": {
-    "start": "electron .",
-    "dev": "electron . --dev"
+    "dev": "npx serve . -l 5173",
+    "start": "npx serve . -l 5173"
   },
-  "keywords": ["photobooth", "electron", "space"],
-  "author": "SpaceBooth",
-  "license": "MIT",
-  "devDependencies": {
-    "electron": "^28.0.0"
-  },
-  "dependencies": {}
+  "keywords": ["photobooth", "nasa", "webcam", "computer-vision"],
+  "author": "Heart Shiana Ursua",
+  "license": "MIT"
 }

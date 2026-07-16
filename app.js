@@ -1,6 +1,8 @@
 /**
- * SpaceBooth — NASA Edition Renderer
- * White-panel UI, full-screen white flash, NASA frames, astronaut overlay
+ * SpaceBooth — NASA Edition
+ * Browser photobooth: camera capture, NASA frames/filters, strip export,
+ * and an optional hands-free "Gesture Shutter" powered by a separate
+ * Python (OpenCV + MediaPipe) hand-pose backend.
  */
 
 'use strict';
@@ -19,12 +21,17 @@ const statusMsgEl   = $('statusMsg');
 const noCameraEl    = $('noCamera');
 const starCanvas    = $('starCanvas');
 const hudReadout    = $('hudReadout');
+const gestureReadout = $('gestureReadout');
 const missionIdEl   = $('missionId');
 const astronautEl   = $('astronautOverlay');
 
 const btnStart  = $('btn-start');
 const btnRetake = $('btn-retake');
 const btnSave   = $('btn-save');
+
+const gestureUrlInput  = $('gestureUrlInput');
+const btnGestureToggle = $('btn-gesture-toggle');
+const gestureHintEl    = $('gestureHint');
 
 const filterBtns = document.querySelectorAll('.filter-btn');
 const frameBtns  = document.querySelectorAll('.frame-btn');
@@ -41,6 +48,12 @@ const state = {
   isCapturing:    false,
   hasStrip:       false,
   missionNum:     1,
+
+  gestureEnabled: false,
+  gesturePolling: false,
+  gestureBackendUrl: '',
+  gestureStreak:  0,
+  gestureFailCount: 0,
 };
 
 // ══════════════════════════════════════════════════════════════
@@ -192,6 +205,9 @@ function playShutter() {
 
 async function startCamera() {
   try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error('getUserMedia unsupported');
+    }
     state.stream = await navigator.mediaDevices.getUserMedia({
       video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
       audio: false,
@@ -203,7 +219,7 @@ async function startCamera() {
     console.error('Camera error:', err);
     noCameraEl.classList.remove('hidden');
     videoEl.style.display = 'none';
-    showStatus('Camera access denied. Allow and reload.', 'error');
+    showStatus('Camera access denied. Allow camera permissions (HTTPS or localhost required) and reload.', 'error');
   }
 }
 
@@ -267,14 +283,14 @@ function paintNASAFrame(ctx, W, H) {
   ctx.fillText('NASA', 10, 18);
 
   // Red accent stripe inside bars
-  ctx.fillStyle = 'rgba(211, 47, 47, 0.85)';
+  ctx.fillStyle = 'rgba(252, 61, 33, 0.9)';
   ctx.fillRect(60, 0, 6, 28);
   ctx.fillRect(60, H - 28, 6, 28);
 
   // Corner brackets (red)
   const bLen = 22, bW = 2.5;
   [[0,28],[W,28],[0,H-28],[W,H-28]].forEach(([cx, cy], i) => {
-    ctx.fillStyle = '#d32f2f';
+    ctx.fillStyle = '#FC3D21';
     if (i === 0) { ctx.fillRect(cx, cy, bLen, bW); ctx.fillRect(cx, cy, bW, bLen); }
     if (i === 1) { ctx.fillRect(cx - bLen, cy, bLen, bW); ctx.fillRect(cx - bW, cy, bW, bLen); }
     if (i === 2) { ctx.fillRect(cx, cy - bLen, bLen, bW); ctx.fillRect(cx, cy - bLen, bW, bLen); }
@@ -282,7 +298,7 @@ function paintNASAFrame(ctx, W, H) {
   });
 
   // Bottom bar date/mission
-  ctx.font = '10px Courier New, monospace';
+  ctx.font = '10px Consolas, "Courier New", monospace';
   ctx.fillStyle = 'rgba(255,255,255,0.8)';
   ctx.textAlign = 'right';
   ctx.fillText('MISSION CONTROL  ' + new Date().toLocaleDateString(), W - 10, H - 10);
@@ -295,20 +311,20 @@ function paintMissionFrame(ctx, W, H) {
   ctx.lineWidth = 3;
   ctx.strokeRect(6, 6, W - 12, H - 12);
 
-  ctx.strokeStyle = '#d32f2f';
+  ctx.strokeStyle = '#FC3D21';
   ctx.lineWidth = 1.5;
   ctx.strokeRect(11, 11, W - 22, H - 22);
 
   // Corner stars (4-point)
   [[16,16],[W-16,16],[16,H-16],[W-16,H-16]].forEach(([cx,cy]) => {
-    drawFourPointStar(ctx, cx, cy, 8, '#d32f2f');
+    drawFourPointStar(ctx, cx, cy, 8, '#FC3D21');
   });
 
   // Top center badge
   ctx.fillStyle = '#0b3d91';
   const bw = 80, bh = 18;
   ctx.fillRect(W/2 - bw/2, 0, bw, bh);
-  ctx.font = 'bold 9px Courier New, monospace';
+  ctx.font = 'bold 9px Consolas, "Courier New", monospace';
   ctx.fillStyle = '#fff';
   ctx.textAlign = 'center';
   ctx.fillText('SPACEBOOTH', W/2, 12);
@@ -515,22 +531,22 @@ function buildStrip() {
   ctx.fillRect(0, 0, stripW, HEADER);
 
   // Red stripe in header
-  ctx.fillStyle = '#d32f2f';
+  ctx.fillStyle = '#FC3D21';
   ctx.fillRect(0, HEADER - 6, stripW, 6);
 
   // NASA text in header
-  ctx.font = 'bold 22px Helvetica Neue, Arial';
+  ctx.font = '900 22px "Arial Black", "Helvetica Neue", Arial, sans-serif';
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'left';
   ctx.fillText('NASA', 18, 33);
 
   // Mission ID
-  ctx.font = 'bold 11px Courier New, monospace';
+  ctx.font = 'bold 11px Consolas, "Courier New", monospace';
   ctx.fillStyle = 'rgba(255,255,255,0.65)';
   ctx.textAlign = 'right';
   ctx.fillText(`MIS-${String(state.missionNum).padStart(3,'0')}`, stripW - 18, 22);
 
-  ctx.font = '9px Courier New, monospace';
+  ctx.font = '9px Consolas, "Courier New", monospace';
   ctx.fillStyle = 'rgba(255,255,255,0.5)';
   ctx.fillText('NATIONAL AERONAUTICS AND SPACE ADMINISTRATION', stripW - 18, 36);
   ctx.textAlign = 'left';
@@ -560,7 +576,7 @@ function buildStrip() {
         // Photo number tag
         ctx.fillStyle = '#0b3d91';
         ctx.fillRect(PAD, y, 22, 16);
-        ctx.font = 'bold 9px Courier New, monospace';
+        ctx.font = 'bold 9px Consolas, "Courier New", monospace';
         ctx.fillStyle = '#fff';
         ctx.textAlign = 'center';
         ctx.fillText(`0${i+1}`, PAD + 11, y + 11);
@@ -581,19 +597,19 @@ function buildStrip() {
     ctx.fillRect(0, footerY, stripW, 3);
 
     // Footer text
-    ctx.font = 'bold 13px Courier New, monospace';
+    ctx.font = 'bold 13px Consolas, "Courier New", monospace';
     ctx.fillStyle = '#0b3d91';
     ctx.textAlign = 'center';
     ctx.fillText('S P A C E B O O T H', stripW/2, footerY + 22);
 
-    ctx.font = '9px Courier New, monospace';
+    ctx.font = '9px Consolas, "Courier New", monospace';
     ctx.fillStyle = '#6b6b6b';
     ctx.fillText(new Date().toLocaleDateString('en-US', {
       year: 'numeric', month: 'long', day: 'numeric'
     }), stripW/2, footerY + 38);
 
     // Red accent corner in footer
-    ctx.fillStyle = '#d32f2f';
+    ctx.fillStyle = '#FC3D21';
     ctx.fillRect(0, footerY + 3, 5, FOOTER - 3);
     ctx.fillRect(stripW - 5, footerY + 3, 5, FOOTER - 3);
 
@@ -614,7 +630,7 @@ function applyStripFrame(ctx, px, py, pw, ph) {
     ctx.strokeStyle = '#0b3d91';
     ctx.lineWidth = 2;
     ctx.strokeRect(px, py, pw, ph);
-    ctx.strokeStyle = '#d32f2f';
+    ctx.strokeStyle = '#FC3D21';
     ctx.lineWidth = 1;
     ctx.strokeRect(px + 3, py + 3, pw - 6, ph - 6);
   } else if (state.currentFrame === 'mission') {
@@ -623,37 +639,183 @@ function applyStripFrame(ctx, px, py, pw, ph) {
     ctx.strokeRect(px, py, pw, ph);
     // Corner stars
     [[px+8,py+8],[px+pw-8,py+8],[px+8,py+ph-8],[px+pw-8,py+ph-8]].forEach(([cx,cy]) => {
-      drawFourPointStar(ctx, cx, cy, 5, '#d32f2f');
+      drawFourPointStar(ctx, cx, cy, 5, '#FC3D21');
     });
   }
 }
 
 // ══════════════════════════════════════════════════════════════
-//  SAVE
+//  DOWNLOAD — real browser download via Blob + anchor
 // ══════════════════════════════════════════════════════════════
+
+function downloadStrip() {
+  return new Promise((resolve, reject) => {
+    stripEl.toBlob((blob) => {
+      if (!blob) { reject(new Error('Could not encode strip as PNG')); return; }
+
+      const filename = `spacebooth-${Date.now()}.png`;
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      // Must be attached to the DOM for some browsers (older Firefox) to
+      // dispatch the click as a genuine download rather than a navigation.
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      // Give the browser a tick to pick up the blob before revoking it.
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      resolve(filename);
+    }, 'image/png');
+  });
+}
 
 btnSave.addEventListener('click', async () => {
   if (!state.hasStrip) return;
-  const dataUrl = stripEl.toDataURL('image/png');
+  btnSave.disabled = true;
   try {
-    const result = await window.spacebooth.savePhotoStrip(dataUrl);
-    if (result.success) {
-      showStatus(`Saved: ${result.filePath.split(/[\\/]/).pop()}`, 'success');
-    } else {
-      showStatus('Save cancelled.', '');
-    }
+    const filename = await downloadStrip();
+    showStatus(`Downloaded: ${filename}`, 'success');
   } catch (e) {
-    showStatus('Save failed. Try again.', 'error');
+    console.error('Download failed:', e);
+    showStatus('Download failed. Try again.', 'error');
+  } finally {
+    btnSave.disabled = false;
   }
 });
 
 // ══════════════════════════════════════════════════════════════
-//  TITLE BAR
+//  GESTURE SHUTTER — calls the separate Python hand-pose backend
 // ══════════════════════════════════════════════════════════════
 
-$('btn-minimize').addEventListener('click', () => window.spacebooth?.minimize());
-$('btn-maximize').addEventListener('click', () => window.spacebooth?.maximize());
-$('btn-close').addEventListener('click',    () => window.spacebooth?.close());
+const GESTURE_POLL_MS = 700;
+const GESTURE_TRIGGER_STREAK = 2;
+const GESTURE_MAX_FAILS = 5;
+const TRIGGER_POSES = new Set(['peace', 'open_palm']);
+
+// Persist the backend URL across visits.
+try {
+  gestureUrlInput.value = localStorage.getItem('spacebooth:gestureUrl') || '';
+} catch (_) { /* localStorage unavailable (e.g. privacy mode) — ignore */ }
+
+btnGestureToggle.addEventListener('click', () => {
+  if (state.gestureEnabled) {
+    disableGesture('Gesture Shutter disabled.');
+    return;
+  }
+
+  const url = gestureUrlInput.value.trim().replace(/\/+$/, '');
+  if (!url) {
+    showStatus('Enter your Python hand-detection backend URL first.', 'error');
+    gestureUrlInput.focus();
+    return;
+  }
+
+  try { localStorage.setItem('spacebooth:gestureUrl', url); } catch (_) {}
+
+  state.gestureBackendUrl = url;
+  state.gestureEnabled = true;
+  state.gestureFailCount = 0;
+  state.gestureStreak = 0;
+
+  btnGestureToggle.textContent = 'Disable';
+  btnGestureToggle.classList.add('active');
+  gestureUrlInput.disabled = true;
+  gestureReadout.classList.remove('hidden');
+  gestureReadout.textContent = 'GESTURE: CONNECTING…';
+  gestureHintEl.textContent = 'Show ✌️ or an open palm to the camera to start a session hands-free.';
+
+  gesturePollLoop();
+});
+
+function disableGesture(message) {
+  state.gestureEnabled = false;
+  state.gestureStreak = 0;
+  btnGestureToggle.textContent = 'Enable';
+  btnGestureToggle.classList.remove('active');
+  gestureUrlInput.disabled = false;
+  gestureReadout.classList.add('hidden');
+  gestureReadout.classList.remove('gesture-armed');
+  if (message) showStatus(message, '');
+}
+
+async function gesturePollLoop() {
+  if (state.gesturePolling) return;
+  state.gesturePolling = true;
+
+  while (state.gestureEnabled) {
+    await pollGestureOnce();
+    await delay(GESTURE_POLL_MS);
+  }
+
+  state.gesturePolling = false;
+}
+
+async function pollGestureOnce() {
+  if (!state.stream || state.isCapturing) return;
+
+  const frame = grabSmallFrame();
+  if (!frame) return;
+
+  try {
+    const res = await fetch(`${state.gestureBackendUrl}/detect-pose`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: frame }),
+    });
+
+    if (!res.ok) throw new Error(`Backend responded ${res.status}`);
+    const data = await res.json();
+    state.gestureFailCount = 0;
+    handleGestureResult(data);
+  } catch (err) {
+    state.gestureFailCount++;
+    gestureReadout.textContent = 'GESTURE: BACKEND UNREACHABLE';
+    gestureReadout.classList.remove('gesture-armed');
+    if (state.gestureFailCount >= GESTURE_MAX_FAILS) {
+      disableGesture('Could not reach the hand-detection backend. Check the URL and that it is running.');
+    }
+  }
+}
+
+function grabSmallFrame() {
+  const cap = document.createElement('canvas');
+  cap.width = 320;
+  cap.height = Math.round(320 * (videoEl.videoHeight / (videoEl.videoWidth || 1)) || 240);
+  const ctx = cap.getContext('2d');
+  if (!ctx || !videoEl.videoWidth) return null;
+  ctx.translate(cap.width, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(videoEl, 0, 0, cap.width, cap.height);
+  return cap.toDataURL('image/jpeg', 0.6);
+}
+
+function handleGestureResult(data) {
+  const pose = data?.pose || 'none';
+  const handsDetected = data?.hands_detected ?? 0;
+
+  gestureReadout.textContent = handsDetected > 0
+    ? `GESTURE: ${pose.toUpperCase()}`
+    : 'GESTURE: NO HAND';
+
+  if (TRIGGER_POSES.has(pose)) {
+    state.gestureStreak++;
+    gestureReadout.classList.add('gesture-armed');
+  } else {
+    state.gestureStreak = 0;
+    gestureReadout.classList.remove('gesture-armed');
+  }
+
+  if (state.gestureStreak >= GESTURE_TRIGGER_STREAK && !state.isCapturing) {
+    state.gestureStreak = 0;
+    ensureAudio();
+    runSession();
+  }
+}
 
 // ══════════════════════════════════════════════════════════════
 //  BUTTON WIRING

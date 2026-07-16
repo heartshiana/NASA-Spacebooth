@@ -1,0 +1,10 @@
+node_modules/
+.vercel/
+
+backend/__pycache__/
+backend/.venv/
+backend/venv/
+*.pyc
+
+.DS_Store
+Thumbs.db
