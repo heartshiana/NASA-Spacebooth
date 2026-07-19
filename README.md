@@ -99,3 +99,6 @@ and deploy instructions (including a free Render deployment) are in
 ## Author
 
 Heart Shiana Ursua
+
+<img width="1554" height="1012" alt="image" src="https://github.com/user-attachments/assets/7437640f-e876-413f-be38-7902901357ae" />
+
