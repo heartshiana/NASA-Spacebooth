@@ -1,8 +1,6 @@
 /**
  * SpaceBooth — NASA Edition
- * Browser photobooth: camera capture, NASA frames/filters, strip export,
- * and an optional hands-free "Gesture Shutter" powered by a separate
- * Python (OpenCV + MediaPipe) hand-pose backend.
+ * Browser photobooth: camera capture, NASA frames/filters, strip export.
  */
 
 'use strict';
@@ -21,17 +19,12 @@ const statusMsgEl   = $('statusMsg');
 const noCameraEl    = $('noCamera');
 const starCanvas    = $('starCanvas');
 const hudReadout    = $('hudReadout');
-const gestureReadout = $('gestureReadout');
 const missionIdEl   = $('missionId');
 const astronautEl   = $('astronautOverlay');
 
 const btnStart  = $('btn-start');
 const btnRetake = $('btn-retake');
 const btnSave   = $('btn-save');
-
-const gestureUrlInput  = $('gestureUrlInput');
-const btnGestureToggle = $('btn-gesture-toggle');
-const gestureHintEl    = $('gestureHint');
 
 const filterBtns = document.querySelectorAll('.filter-btn');
 const frameBtns  = document.querySelectorAll('.frame-btn');
@@ -48,12 +41,6 @@ const state = {
   isCapturing:    false,
   hasStrip:       false,
   missionNum:     1,
-
-  gestureEnabled: false,
-  gesturePolling: false,
-  gestureBackendUrl: '',
-  gestureStreak:  0,
-  gestureFailCount: 0,
 };
 
 // ══════════════════════════════════════════════════════════════
@@ -687,135 +674,6 @@ btnSave.addEventListener('click', async () => {
     btnSave.disabled = false;
   }
 });
-
-// ══════════════════════════════════════════════════════════════
-//  GESTURE SHUTTER — calls the separate Python hand-pose backend
-// ══════════════════════════════════════════════════════════════
-
-const GESTURE_POLL_MS = 700;
-const GESTURE_TRIGGER_STREAK = 2;
-const GESTURE_MAX_FAILS = 5;
-const TRIGGER_POSES = new Set(['peace', 'open_palm']);
-
-// Persist the backend URL across visits.
-try {
-  gestureUrlInput.value = localStorage.getItem('spacebooth:gestureUrl') || '';
-} catch (_) { /* localStorage unavailable (e.g. privacy mode) — ignore */ }
-
-btnGestureToggle.addEventListener('click', () => {
-  if (state.gestureEnabled) {
-    disableGesture('Gesture Shutter disabled.');
-    return;
-  }
-
-  const url = gestureUrlInput.value.trim().replace(/\/+$/, '');
-  if (!url) {
-    showStatus('Enter your Python hand-detection backend URL first.', 'error');
-    gestureUrlInput.focus();
-    return;
-  }
-
-  try { localStorage.setItem('spacebooth:gestureUrl', url); } catch (_) {}
-
-  state.gestureBackendUrl = url;
-  state.gestureEnabled = true;
-  state.gestureFailCount = 0;
-  state.gestureStreak = 0;
-
-  btnGestureToggle.textContent = 'Disable';
-  btnGestureToggle.classList.add('active');
-  gestureUrlInput.disabled = true;
-  gestureReadout.classList.remove('hidden');
-  gestureReadout.textContent = 'GESTURE: CONNECTING…';
-  gestureHintEl.textContent = 'Show ✌️ or an open palm to the camera to start a session hands-free.';
-
-  gesturePollLoop();
-});
-
-function disableGesture(message) {
-  state.gestureEnabled = false;
-  state.gestureStreak = 0;
-  btnGestureToggle.textContent = 'Enable';
-  btnGestureToggle.classList.remove('active');
-  gestureUrlInput.disabled = false;
-  gestureReadout.classList.add('hidden');
-  gestureReadout.classList.remove('gesture-armed');
-  if (message) showStatus(message, '');
-}
-
-async function gesturePollLoop() {
-  if (state.gesturePolling) return;
-  state.gesturePolling = true;
-
-  while (state.gestureEnabled) {
-    await pollGestureOnce();
-    await delay(GESTURE_POLL_MS);
-  }
-
-  state.gesturePolling = false;
-}
-
-async function pollGestureOnce() {
-  if (!state.stream || state.isCapturing) return;
-
-  const frame = grabSmallFrame();
-  if (!frame) return;
-
-  try {
-    const res = await fetch(`${state.gestureBackendUrl}/detect-pose`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: frame }),
-    });
-
-    if (!res.ok) throw new Error(`Backend responded ${res.status}`);
-    const data = await res.json();
-    state.gestureFailCount = 0;
-    handleGestureResult(data);
-  } catch (err) {
-    state.gestureFailCount++;
-    gestureReadout.textContent = 'GESTURE: BACKEND UNREACHABLE';
-    gestureReadout.classList.remove('gesture-armed');
-    if (state.gestureFailCount >= GESTURE_MAX_FAILS) {
-      disableGesture('Could not reach the hand-detection backend. Check the URL and that it is running.');
-    }
-  }
-}
-
-function grabSmallFrame() {
-  const cap = document.createElement('canvas');
-  cap.width = 320;
-  cap.height = Math.round(320 * (videoEl.videoHeight / (videoEl.videoWidth || 1)) || 240);
-  const ctx = cap.getContext('2d');
-  if (!ctx || !videoEl.videoWidth) return null;
-  ctx.translate(cap.width, 0);
-  ctx.scale(-1, 1);
-  ctx.drawImage(videoEl, 0, 0, cap.width, cap.height);
-  return cap.toDataURL('image/jpeg', 0.6);
-}
-
-function handleGestureResult(data) {
-  const pose = data?.pose || 'none';
-  const handsDetected = data?.hands_detected ?? 0;
-
-  gestureReadout.textContent = handsDetected > 0
-    ? `GESTURE: ${pose.toUpperCase()}`
-    : 'GESTURE: NO HAND';
-
-  if (TRIGGER_POSES.has(pose)) {
-    state.gestureStreak++;
-    gestureReadout.classList.add('gesture-armed');
-  } else {
-    state.gestureStreak = 0;
-    gestureReadout.classList.remove('gesture-armed');
-  }
-
-  if (state.gestureStreak >= GESTURE_TRIGGER_STREAK && !state.isCapturing) {
-    state.gestureStreak = 0;
-    ensureAudio();
-    runSession();
-  }
-}
 
 // ══════════════════════════════════════════════════════════════
 //  BUTTON WIRING

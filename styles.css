@@ -292,17 +292,18 @@ input { font-family: inherit; }
   transform: scaleX(-1);
 }
 
-/* Astronaut stays on right side, bottom-anchored */
+/* Astronaut mascot stays on right side, bottom-anchored */
 #astronautOverlay {
   position: absolute;
-  bottom: 0; right: 0;
-  width: 32%;
-  max-width: 150px;
+  bottom: 0; right: 4%;
+  width: 34%;
+  max-width: 170px;
   pointer-events: none;
   z-index: 5;
-  filter: drop-shadow(-3px 0 10px rgba(11,61,145,0.5));
+  filter: drop-shadow(-4px 6px 14px rgba(11,61,145,0.45));
   transition: opacity var(--transition-slow);
 }
+#astronautOverlay img { display: block; width: 100%; height: auto; }
 
 #frameCanvas {
   position: absolute;
@@ -340,23 +341,6 @@ input { font-family: inherit; }
   pointer-events: none;
   border-left: 2px solid var(--nasa-red);
 }
-
-#gestureReadout {
-  position: absolute;
-  bottom: 8px; right: 8px;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
-  color: rgba(11,61,145,0.9);
-  background: rgba(255,255,255,0.9);
-  padding: 3px 8px;
-  border-radius: 2px;
-  z-index: 7;
-  pointer-events: none;
-  border-right: 2px solid var(--nasa-blue-mid);
-  transition: all var(--transition);
-}
-#gestureReadout.gesture-armed { color: #1b5e20; border-right-color: #388e3c; }
 
 /* Filters */
 #videoPreview.filter-vintage { filter: sepia(0.45) contrast(1.1) brightness(0.9); }
@@ -438,13 +422,18 @@ body.full-flash::after {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #0d1b3e;
-  color: var(--nasa-gray);
+  background:
+    linear-gradient(180deg, #05091a 0%, rgba(5,9,26,0.55) 55%, rgba(5,9,26,0.85) 100%),
+    url('assets/earth-horizon.jpg') center bottom / cover no-repeat,
+    #0d1b3e;
+  color: rgba(255,255,255,0.75);
   font-size: 12px;
   font-family: var(--font-mono);
   letter-spacing: 0.05em;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.6);
 }
-.no-camera-icon { font-size: 48px; }
+.no-camera-icon { font-size: 48px; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5)); }
+.no-camera p { color: #fff; font-weight: bold; }
 
 /* ── Photo progress ─────────────────────────────────────────── */
 .photo-progress {
@@ -502,15 +491,14 @@ body.full-flash::after {
   text-align: center;
 }
 
-/* ── Filter/Frame/Gesture Bars ──────────────────────────────── */
-#filterBar, #gestureBar, #frameSelector, #layoutSelector {
+/* ── Filter/Frame/Layout Bars ──────────────────────────────── */
+#filterBar, #frameSelector, #layoutSelector {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 10px;
 }
-#gestureBar { flex-direction: column; align-items: stretch; gap: 6px; }
 
 .filter-label {
   font-family: var(--font-mono);
@@ -548,52 +536,6 @@ body.full-flash::after {
   color: #fff;
   border-color: var(--nasa-blue);
   background: var(--nasa-blue);
-}
-
-/* Gesture controls */
-.gesture-controls { display: flex; gap: 6px; }
-
-#gestureUrlInput {
-  flex: 1;
-  min-width: 0;
-  padding: 6px 8px;
-  border-radius: 2px;
-  font-size: 10px;
-  font-family: var(--font-mono);
-  color: var(--nasa-dark);
-  background: var(--nasa-gray-pale);
-  border: 1px solid var(--nasa-gray-light);
-}
-#gestureUrlInput:focus { border-color: var(--border-strong); outline: none; }
-
-.gesture-toggle-btn {
-  padding: 6px 14px;
-  border-radius: 2px;
-  font-size: 10px;
-  font-family: var(--font-mono);
-  font-weight: bold;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--nasa-blue);
-  background: var(--nasa-blue-pale);
-  border: 1px solid var(--border-strong);
-  transition: all var(--transition);
-  white-space: nowrap;
-}
-.gesture-toggle-btn:hover { background: var(--nasa-blue); color: #fff; }
-.gesture-toggle-btn.active { background: #1b5e20; border-color: #1b5e20; color: #fff; }
-
-.gesture-hint {
-  font-size: 9px;
-  line-height: 1.5;
-  color: var(--nasa-gray);
-  font-family: var(--font-mono);
-}
-.gesture-hint code {
-  font-family: var(--font-mono);
-  background: var(--nasa-gray-pale);
-  padding: 1px 4px;
-  border-radius: 2px;
 }
 
 /* ── Buttons ────────────────────────────────────────────────── */

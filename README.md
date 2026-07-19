@@ -1,43 +1,31 @@
 # NASA · SpaceBooth 🛰️
 
 A browser-based, NASA Mission-Control-themed photobooth. Live camera preview,
-countdown capture, filters, framed photo strips, one-click PNG download, and
-an optional **hands-free Gesture Shutter** powered by a Python computer-vision
-backend that reads your hand pose.
+countdown capture, filters, framed photo strips, and a one-click PNG download.
 
 <img width="1365" height="708" alt="SpaceBooth screenshot" src="https://github.com/user-attachments/assets/63d75547-2c7c-4614-8824-bda4b1903087" />
 
 ## Features
 
 - Live camera preview with a NASA Mission Control HUD (scanlines, telemetry
-  readout, astronaut overlay)
+  readout, astronaut mascot)
+- Choose your strip **before** you start shooting — pick a Frame and Layout
+  up front, then Filters, then start the mission
 - 5 photo filters (Normal, Vintage, Cosmic, Noir, Golden) and 4 frame styles
   (Clean, NASA, Mission, Film)
 - 3 or 4-photo strip layouts, rendered client-side on a `<canvas>`
 - One-click **Download Strip** — a genuine browser download (Blob + `<a
   download>`), no server round-trip required
-- **Gesture Shutter** — show ✌️ or an open palm to the camera and a photo
-  session starts automatically, no clicking. Detection runs on a separate
-  Python (OpenCV + MediaPipe Hands) service — see [`backend/`](backend/)
-- Official NASA brand colors (`#0B3D91` NASA Blue, `#FC3D21` NASA Red) and an
-  accurate meatball-insignia SVG badge ([`assets/nasa-meatball.svg`](assets/nasa-meatball.svg))
+- Official NASA brand colors (`#0B3D91` NASA Blue, `#FC3D21` NASA Red), the
+  Nasalization display typeface, an accurate meatball-insignia SVG badge
+  ([`assets/nasa-meatball.svg`](assets/nasa-meatball.svg)), and an astronaut
+  mascot + Earth horizon backdrop cropped from a mission-concept illustration
 
 ## Architecture
 
-```
-┌─────────────────────────────┐        POST /detect-pose        ┌──────────────────────────────┐
-│  index.html / app.js / css  │ ───────────────────────────────▶ │  backend/ (Python, FastAPI)  │
-│  Static web app → Vercel    │ ◀─────────────────────────────── │  OpenCV + MediaPipe Hands     │
-│  camera, filters, strip,    │      { pose, hands_detected }    │  deployed separately          │
-│  download — all client-side │                                  │  (Render / Railway / Fly.io)  │
-└─────────────────────────────┘                                  └──────────────────────────────┘
-```
-
-The frontend is a plain static site (no build step, no framework) so it
-deploys to Vercel as-is. The hand-pose detector needs a persistent Python
-process with native CV libraries, which Vercel's serverless functions can't
-run — so it's a small standalone service you point the frontend at. Gesture
-Shutter is entirely optional; the photobooth works fully without it.
+The app is a plain static site — `index.html` / `styles.css` / `app.js`, no
+build step, no framework — so it deploys to Vercel as-is. All camera
+capture, filtering, and strip rendering happens client-side in the browser.
 
 > This app previously shipped as an Electron desktop app. It's now a regular
 > web app so it can run anywhere with a browser and deploy straight to
@@ -53,10 +41,6 @@ npm run dev
 
 Camera access requires `localhost` or HTTPS — both are satisfied here and
 on Vercel.
-
-To also enable Gesture Shutter locally, run the Python backend
-(see [`backend/README.md`](backend/README.md)) and paste its URL
-(e.g. `http://localhost:8000`) into the Gesture Shutter box in the app.
 
 ## Deploy to Vercel
 
@@ -77,26 +61,25 @@ vercel        # first deploy, links the project
 vercel --prod # promote to production
 ```
 
-## Gesture Shutter backend (Python + computer vision)
-
-Hand-pose detection lives in [`backend/`](backend/): a FastAPI service using
-OpenCV and Google's MediaPipe Hands model to classify open palm, fist, peace
-sign, thumbs up, and pointing gestures from a single camera frame. Full run
-and deploy instructions (including a free Render deployment) are in
-[`backend/README.md`](backend/README.md).
-
 ## How to Use
 
 1. Launch the app — the starfield and camera preview load automatically
-2. Choose a Filter (Normal / Vintage / Cosmic / Noir / Golden)
-3. Choose a Frame (Clean / NASA / Mission / Film)
-4. Choose Layout — 3 or 4 photos per strip
-5. Optionally enable **Gesture Shutter** with your backend URL, then show
-   ✌️ or an open palm to start a session hands-free
-6. Click **Start Mission** — a 3-2-1 countdown begins for each shot
-7. Review your photo strip on the right panel
-8. **Download Strip** — saves a PNG straight to your browser's downloads
-9. Retake to start over anytime
+2. Choose Your Strip — pick a Frame (Clean / NASA / Mission / Film) and
+   Layout (3 or 4 photos), before you start shooting
+3. Choose a Filter (Normal / Vintage / Cosmic / Noir / Golden)
+4. Click **Start Mission** — a 3-2-1 countdown begins for each shot
+5. Review your photo strip on the right panel
+6. **Download Strip** — saves a PNG straight to your browser's downloads
+7. Retake to start over anytime
+
+## Optional: Python hand-pose backend
+
+[`backend/`](backend/) is a standalone FastAPI + OpenCV/MediaPipe service
+that classifies hand poses (open palm, fist, peace sign, thumbs up,
+pointing) from a camera frame. It's not wired into the deployed web app's
+UI, but it's a complete, working service on its own — see
+[`backend/README.md`](backend/README.md) if you want to build a hands-free
+trigger or another computer-vision feature on top of it.
 
 ## Author
 
