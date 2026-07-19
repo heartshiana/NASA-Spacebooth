@@ -278,7 +278,7 @@ function paintNASAFrame(ctx, W, H) {
   ctx.fillRect(0, H - 28, W, 28);  // bottom bar
 
   // NASA text top-left
-  ctx.font = 'bold 14px Helvetica Neue, Arial';
+  ctx.font = '16px Nasalization, "Helvetica Neue", Arial';
   ctx.fillStyle = '#fff';
   ctx.fillText('NASA', 10, 18);
 
@@ -535,7 +535,7 @@ function buildStrip() {
   ctx.fillRect(0, HEADER - 6, stripW, 6);
 
   // NASA text in header
-  ctx.font = '900 22px "Arial Black", "Helvetica Neue", Arial, sans-serif';
+  ctx.font = '26px Nasalization, "Arial Black", "Helvetica Neue", Arial, sans-serif';
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'left';
   ctx.fillText('NASA', 18, 33);
@@ -597,7 +597,7 @@ function buildStrip() {
     ctx.fillRect(0, footerY, stripW, 3);
 
     // Footer text
-    ctx.font = 'bold 13px Consolas, "Courier New", monospace';
+    ctx.font = '15px Nasalization, Consolas, "Courier New", monospace';
     ctx.fillStyle = '#0b3d91';
     ctx.textAlign = 'center';
     ctx.fillText('S P A C E B O O T H', stripW/2, footerY + 22);
@@ -870,5 +870,14 @@ function hideStatus() { statusMsgEl.classList.add('hidden'); }
   }
 
   dots.forEach((d, i) => { d.style.display = i < state.photoCount ? 'block' : 'none'; });
+
+  // Warm up the Nasalization webfont so it's ready before the first canvas
+  // draw (canvas text only picks up a font once the browser has it loaded).
+  if (document.fonts) {
+    document.fonts.load('16px Nasalization').catch(() => {});
+    document.fonts.load('26px Nasalization').catch(() => {});
+    document.fonts.ready.then(drawLiveFrame);
+  }
+
   await startCamera();
 })();

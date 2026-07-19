@@ -127,6 +127,31 @@
         </div>
       </div>
 
+      <!-- Choose your strip FIRST, before shooting -->
+      <div id="stripSetup">
+        <p class="setup-heading">Choose Your Strip</p>
+
+        <!-- Frame selector -->
+        <div id="frameSelector">
+          <span class="filter-label">Frame</span>
+          <div class="frame-options">
+            <button class="frame-btn active" data-frame="none">Clean</button>
+            <button class="frame-btn" data-frame="nasa">NASA</button>
+            <button class="frame-btn" data-frame="mission">Mission</button>
+            <button class="frame-btn" data-frame="retro">Film</button>
+          </div>
+        </div>
+
+        <!-- Layout selector -->
+        <div id="layoutSelector">
+          <span class="filter-label">Layout</span>
+          <div class="layout-options">
+            <button class="layout-btn active" data-count="4">4 Photos</button>
+            <button class="layout-btn" data-count="3">3 Photos</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Filter selector -->
       <div id="filterBar">
         <span class="filter-label">Filter</span>
@@ -180,26 +205,6 @@
           <p>Your photos will<br>appear here</p>
         </div>
         <canvas id="stripCanvas" class="hidden"></canvas>
-      </div>
-
-      <!-- Frame selector -->
-      <div id="frameSelector">
-        <span class="filter-label">Frame</span>
-        <div class="frame-options">
-          <button class="frame-btn active" data-frame="none">Clean</button>
-          <button class="frame-btn" data-frame="nasa">NASA</button>
-          <button class="frame-btn" data-frame="mission">Mission</button>
-          <button class="frame-btn" data-frame="retro">Film</button>
-        </div>
-      </div>
-
-      <!-- Layout selector -->
-      <div id="layoutSelector">
-        <span class="filter-label">Layout</span>
-        <div class="layout-options">
-          <button class="layout-btn active" data-count="4">4 Photos</button>
-          <button class="layout-btn" data-count="3">3 Photos</button>
-        </div>
       </div>
 
       <!-- Save -->
