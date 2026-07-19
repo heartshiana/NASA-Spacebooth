@@ -3,8 +3,6 @@
 A browser-based, NASA Mission-Control-themed photobooth. Live camera preview,
 countdown capture, filters, framed photo strips, and a one-click PNG download.
 
-<img width="1365" height="708" alt="SpaceBooth screenshot" src="https://github.com/user-attachments/assets/63d75547-2c7c-4614-8824-bda4b1903087" />
-
 ## Features
 
 - Live camera preview with a NASA Mission Control HUD (scanlines, telemetry
@@ -84,3 +82,6 @@ trigger or another computer-vision feature on top of it.
 ## Author
 
 Heart Shiana Ursua
+
+<img width="1554" height="1012" alt="image" src="https://github.com/user-attachments/assets/7437640f-e876-413f-be38-7902901357ae" />
+
